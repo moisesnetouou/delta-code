@@ -1,165 +1,143 @@
-import type { ProjectKind, ProjectStatus } from "@/data/projects";
-import type { AchievementId } from "@/lib/achievements";
+import type {
+  CareerProjectId,
+  ExperienceStageId,
+  StackGroupId,
+  ToolId,
+} from "@/data/portfolio-data";
 import { en } from "./en";
 import { pt } from "./pt";
 import type { Locale } from "./types";
 
-interface ExperienceText {
-  role: string;
-  period: string;
-  location: string;
-  description: string;
-  /** Role milestones inside the same company, oldest first */
-  progression: { role: string; period: string }[];
-}
-
-interface ExperienceDetail {
-  responsibilities: string[];
-  impact: string[];
-}
-
-/** Every project: card plus dialog. */
-interface ProjectCopy {
+interface CareerProjectCopy {
   title: string;
-  tagline: string;
-  /** Card summary, two lines at most */
   summary: string;
-  role: string;
-  /** Dialog body */
-  overview: string[];
-  highlights: string[];
+  decisions: string[];
 }
 
-/** Only projects with `caseStudy: true` in `src/data/projects.ts`. */
-interface ProjectCaseStudy {
-  /** Detail-page hero blurb */
-  intro: string;
-  repoNote: string;
-  problem: string[];
-  architectureIntro: string;
-  architecture: string[];
-  /** One per entry in `screenshots`, same order */
-  screenshotCaptions: string[];
-  thumbnailAlt: string;
-  ctaTitle: string;
-  ctaDescription: string;
+interface ExperienceStageCopy {
+  period: string;
+  title: string;
+  lead: string;
+  bullets: string[];
+}
+
+interface LinkRowCopy {
+  title: string;
+  description: string;
 }
 
 export interface Content {
-  hero: {
-    roles: string[];
-    tagline: string;
-    highlights: string[];
-    availability: string;
-    scroll: string;
-    downloadCvAria: string;
+  meta: {
+    title: string;
+    description: string;
+    ogAlt: string;
   };
   nav: {
-    about: string;
-    howIWork: string;
-    journey: string;
-    projects: string;
-    skills: string;
+    label: string;
+    home: string;
+    career: string;
+    experience: string;
+    personal: string;
+    stack: string;
     contact: string;
+    downloadCv: string;
     openMenu: string;
     closeMenu: string;
+    sections: string;
+    language: string;
   };
-  howIWork: {
+  tabs: {
+    label: string;
+    home: string;
+    projects: string;
+    experience: string;
+    stack: string;
+    contact: string;
+  };
+  hero: {
+    badge: string;
+    badgeText: string;
+    name: string;
+    role: string;
+    /** Rendered as: before + stack (highlighted) + after */
+    subtitleBefore: string;
+    subtitleStack: string;
+    subtitleAfter: string;
+    seeProjects: string;
+    downloadCv: string;
+    downloadCvShort: string;
+    alsoLabel: string;
+    also: string[];
+    worksWith: string;
+    startHere: string;
+    shortcuts: {
+      career: LinkRowCopy;
+      experience: LinkRowCopy;
+      stack: LinkRowCopy;
+    };
+  };
+  career: {
+    heading: string;
+    previous: string;
+    next: string;
+    decisions: string;
+    items: Record<CareerProjectId, CareerProjectCopy>;
+  };
+  experience: {
     heading: string;
     subtitle: string;
-    items: { title: string; description: string }[];
-  };
-  about: {
-    heading: string;
-    bioTitle: string;
-    summary: string[];
+    subtitleTouch: string;
+    role: string;
+    company: string;
     location: string;
-    educationLabel: string;
-    languagesLabel: string;
-    certificationsLabel: string;
-    highlightsLabel: string;
-    highlights: { label: string; description: string }[];
-    course: string;
-    languages: { name: string; level: string }[];
+    period: string;
+    stagesLabel: string;
+    tools: string;
+    stages: Record<ExperienceStageId, ExperienceStageCopy>;
+    /** Optional translations for tool chip names */
+    toolLabels?: Record<string, string>;
   };
-  timeline: {
-    heading: string;
-    subtitleTemplate: string;
-    responsibilitiesLabel: string;
-    impactLabel: string;
-    technologiesLabel: string;
-    progressionLabel: string;
-    clickForDetails: string;
-    techDialogHint: string;
-    moreTemplate: string;
-    experiences: Record<string, ExperienceText>;
-    details: Record<string, ExperienceDetail>;
-  };
-  projects: {
+  personal: {
     heading: string;
     subtitle: string;
-    ongoing: string;
-    /** Elapsed-time labels, each with a `{count}` placeholder */
-    duration: { month: string; months: string; year: string; years: string };
-    moreTemplate: string;
-    viewCase: string;
-    viewLive: string;
-    viewRepo: string;
-    backToPortfolio: string;
-    stackHint: string;
-    notFound: string;
-    viewDetails: string;
-    groups: Record<ProjectKind, string>;
-    labels: {
-      problem: string;
-      stack: string;
-      architecture: string;
-      period: string;
-      role: string;
-      repo: string;
-      highlights: string;
-    };
-    eyebrows: {
-      problem: string;
-      stack: string;
-      architecture: string;
-    };
-    status: Record<ProjectStatus, string>;
-    items: Record<string, ProjectCopy>;
-    caseStudies: Record<string, ProjectCaseStudy>;
+    status: string;
+    description: string;
+    bullets: string[];
+    openSite: string;
+    screenshotAlt: string;
   };
-  skills: {
+  stack: {
     heading: string;
-    coreHeading: string;
-    whatIsLabel: string;
-    useCaseLabel: string;
-    categories: Record<string, { name: string; badge: string }>;
-    descriptions: Record<
-      string,
-      { name: string; description: string; useCase: string }
-    >;
+    subtitle: string;
+    groupsLabel: string;
+    groups: Record<StackGroupId, string>;
+    envHeading: string;
+    envSubtitle: string;
+    editors: string;
+    assistants: string;
+    current: string;
+    currentLegend: string;
+    tools: Record<ToolId, string>;
   };
   contact: {
     heading: string;
-    sendMessage: string;
-    downloadCv: string;
+    email: string;
     linkedin: string;
-    github: string;
+    downloadCv: string;
+    rows: {
+      linkedin: LinkRowCopy;
+      github: LinkRowCopy;
+      blog: LinkRowCopy;
+      cv: string;
+    };
   };
-  achievements: {
-    panelTitle: string;
-    progress: string;
-    reset: string;
-    newAchievement: string;
-    secretRevealed: string;
-    secretLockedTitle: string;
-    secretLockedDescription: string;
-    ctaText: string;
-    items: Record<AchievementId, { title: string; description: string }>;
-  };
-  common: {
-    close: string;
-    backToTop: string;
+  footer: {
+    tagline: string;
+    navigation: string;
+    contact: string;
+    others: string;
+    email: string;
+    cv: string;
   };
   consent: {
     message: string;

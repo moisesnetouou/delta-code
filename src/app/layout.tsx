@@ -1,35 +1,39 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { AchievementsWrapper } from "@/components/achievements/achievements-wrapper";
-import { BackToTop } from "@/components/ui/back-to-top";
 import { ClarityProvider } from "@/components/ui/clarity-provider";
 import { CookieConsent } from "@/components/ui/cookie-consent";
-import { MotionProvider } from "@/components/ui/motion-provider";
+import { Footer } from "@/components/ui/footer";
+import { MobileTabBar } from "@/components/ui/mobile-tab-bar";
 import { Navbar } from "@/components/ui/navbar";
-import { ToasterProvider } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { personalInfo } from "@/data/portfolio-data";
+import { dictionaries } from "@/i18n/dictionary";
 import { LanguageProvider } from "@/i18n/language-context";
 import { absoluteUrl, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
+const { meta } = dictionaries.pt;
+const title = `${meta.title} · React, Next.js e Node.js`;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: "Moisés Neto",
+  name: personalInfo.name,
   jobTitle: "Engenheiro de Software",
   url: absoluteUrl("/"),
-  sameAs: [personalInfo.linkedin, personalInfo.github],
+  sameAs: [personalInfo.linkedin, personalInfo.github, personalInfo.blog],
   knowsAbout: [
+    "TypeScript",
     "React",
     "Next.js",
-    "TypeScript",
+    "React Native",
     "Node.js",
+    "Fastify",
+    "PostgreSQL",
     "Redis",
-    "Segurança de aplicação",
-    "Automação com IA",
     "Testes automatizados",
-    "Arquitetura frontend",
+    "CI/CD",
+    "Observabilidade",
+    "Segurança de aplicação",
   ],
   address: {
     "@type": "PostalAddress",
@@ -45,35 +49,37 @@ const inter = Inter({
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+  variable: "--font-jetbrains",
   subsets: ["latin"],
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0a0a0c",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Moisés Neto | Engenheiro de Software (React, Next.js & Node.js)",
-  description:
-    "Engenheiro de Software com +5 anos em React, Next.js e TypeScript, do requisito à produção: interface, API, testes, deploy e observabilidade. Manaus, Brasil.",
+  title,
+  description: meta.description,
   keywords: [
     "Engenheiro de Software",
     "Software Engineer",
-    "Frontend Developer",
     "Full Stack",
-    "Node.js",
+    "TypeScript",
     "React",
     "Next.js",
-    "TypeScript",
-    "Portfolio",
-    "Desenvolvedor Frontend",
+    "React Native",
+    "Node.js",
+    "Fastify",
+    "PostgreSQL",
+    "Portfólio",
     "Manaus",
-    "Automação",
-    "IA",
-    "Chatbots",
   ],
-  authors: [{ name: "Moisés Neto" }],
-  creator: "Moisés Neto",
-  publisher: "Moisés Neto",
+  authors: [{ name: personalInfo.name }],
+  creator: personalInfo.name,
+  publisher: personalInfo.name,
   robots: {
     index: true,
     follow: true,
@@ -89,16 +95,14 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     url: absoluteUrl("/"),
-    title: "Moisés Neto | Engenheiro de Software (React, Next.js & Node.js)",
-    description:
-      "Engenheiro de Software com +5 anos em React, Next.js e TypeScript, do requisito à produção: interface, API, testes, deploy e observabilidade. Manaus, Brasil.",
-    siteName: "Moisés Neto",
+    title,
+    description: meta.description,
+    siteName: personalInfo.name,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Moisés Neto | Engenheiro de Software (React, Next.js & Node.js)",
-    description:
-      "Engenheiro de Software com +5 anos em React, Next.js e TypeScript, do requisito à produção: interface, API, testes, deploy e observabilidade.",
+    title,
+    description: meta.description,
     creator: "@moisesnetouou",
   },
   alternates: {
@@ -116,24 +120,19 @@ export default function RootLayout({
       lang="pt-BR"
       className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-background text-foreground antialiased">
+      <body className="min-h-screen bg-bg pb-[84px] text-fg antialiased md:pb-0">
         <script
           type="application/ld+json"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD, no user input
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <LanguageProvider>
-          <MotionProvider>
-            <ClarityProvider />
-            <TooltipProvider>
-              <Navbar />
-              {children}
-              <BackToTop />
-              <ToasterProvider />
-              <AchievementsWrapper />
-              <CookieConsent />
-            </TooltipProvider>
-          </MotionProvider>
+          <ClarityProvider />
+          <Navbar />
+          {children}
+          <Footer />
+          <MobileTabBar />
+          <CookieConsent />
         </LanguageProvider>
       </body>
     </html>
