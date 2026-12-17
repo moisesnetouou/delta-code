@@ -1,30 +1,22 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Contact — contato e ações", () => {
-  test("seção contato exibe título e botão principal de e-mail", async ({
-    page,
-  }) => {
-    await page.goto("/#contact");
-    await page.locator("#contact").scrollIntoViewIfNeeded();
+test.describe("Contato", () => {
+  test("oferece e-mail, LinkedIn e currículo", async ({ page, isMobile }) => {
+    test.skip(isMobile, "layout de desktop");
+    await page.goto("/");
+    const section = page.locator("#contato");
 
     await expect(
-      page.getByRole("heading", { name: "Contato" }),
+      section.getByRole("heading", { name: "Vaga ou projeto? Fale comigo." }),
     ).toBeVisible();
-
-    const mailto = page.locator("#contact a[href^='mailto:']");
-    await expect(mailto).toBeVisible();
-  });
-
-  test("links Currículo, LinkedIn e GitHub estão visíveis", async ({
-    page,
-  }) => {
-    await page.goto("/#contact");
-    await page.locator("#contact").scrollIntoViewIfNeeded();
-
-    await expect(page.getByText("Baixar Currículo")).toBeVisible();
     await expect(
-      page.locator("#contact").getByText("LinkedIn"),
+      section.getByRole("link", { name: "Enviar e-mail" }),
+    ).toHaveAttribute("href", /^mailto:/);
+    await expect(
+      section.getByRole("link", { name: "LinkedIn", exact: true }),
     ).toBeVisible();
-    await expect(page.locator("#contact").getByText("GitHub")).toBeVisible();
+    await expect(
+      section.getByRole("link", { name: "Baixar currículo" }),
+    ).toHaveAttribute("download", /\.pdf$/);
   });
 });

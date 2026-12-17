@@ -6,11 +6,9 @@ Personal portfolio site for Moisés Neto (Software Engineer). Public URL: <https
 
 - **Framework:** Next.js 16.2 (App Router) + React 19.2
 - **Language:** TypeScript 5 (strict)
-- **Styling:** TailwindCSS v4 (PostCSS plugin) + `tailwind-merge` + `class-variance-authority`
-- **UI primitives:** `@base-ui/react`, shadcn-style components in `src/components/ui`
-- **Icons:** `lucide-react`, `devicons-react`
-- **Animations:** `framer-motion`
-- **Notifications:** `sonner`
+- **Styling:** TailwindCSS v4 (PostCSS plugin) + `clsx`/`tailwind-merge` via `cn()`
+- **Icons:** inline SVG set in `src/components/ui/icons.tsx` (`<Icon name=... />`): simple-icons marks (CC0), VS Code and Playwright from Material Icon Theme (MIT), Lucide-style UI glyphs. No icon packages.
+- **Animations:** plain CSS keyframes in `globals.css` (`animate-marquee`, `animate-pop`, `animate-streak`, `animate-twinkle`), all off under `prefers-reduced-motion`. No animation library.
 - **Cookies:** `cookies-next`
 - **i18n:** custom lightweight dictionary in `src/i18n` (PT/EN), client toggle + cookie (`delta-locale`). No routing per locale.
 - **Analytics:** Microsoft Clarity (`@microsoft/clarity`), gated behind a cookie-consent banner (`delta-consent`) — loads only after "Accept".
@@ -38,34 +36,22 @@ Personal portfolio site for Moisés Neto (Software Engineer). Public URL: <https
 ```
 src/
 ├── app/                    # App Router: layout, page, robots.ts, sitemap.ts, opengraph-image.tsx
-│   └── projects/[slug]/    #   project case-study route + its own opengraph-image.tsx
 ├── components/
-│   ├── achievements/       # Gamification overlay (AchievementsWrapper + manager)
-│   ├── sections/           # Page sections (order: hero → about → how-i-work → timeline → projects → skills → contact)
-│   │   ├── hero/           #   index.tsx | styles.ts | types.ts
-│   │   ├── about/
-│   │   ├── how-i-work/
-│   │   ├── timeline/
-│   │   ├── projects/       #   section: card grid, links to /projects/[slug]
-│   │   ├── project-detail/ #   case-study page body, rendered by the route
-│   │   ├── skills/
-│   │   └── contact/
-│   ├── skill-dialog/       # Shared skill-detail dialog
-│   └── ui/                 # Reusable primitives (navbar, dialog, back-to-top, language-toggle, cookie-consent, clarity-provider, sonner, ...)
-├── data/                   # Structural portfolio data (non-translatable)
-│   ├── portfolio-data.ts   #   personalInfo, experiences (ids/dates/tech), skills, certifications, education, coreStack
-│   ├── projects.ts         #   Project type, projects array, period helper + status styles
-│   └── skill-categories.ts #   category type + color styles
+│   ├── sections/           # Page sections, in order: hero → career → experience → personal-project → stack → contact
+│   │   ├── shared-styles.ts#   shared class strings (container, heading, buttons, grouped list)
+│   │   └── <section>/      #   index.tsx | styles.ts | types.ts
+│   └── ui/                 # navbar, mobile-tab-bar, footer, icons, cv-link, language-toggle, cookie-consent, clarity-provider
+├── data/
+│   └── portfolio-data.ts   # personalInfo, careerProjects, experienceStages, stackGroups, tools, heroLogos, personalProject
 ├── i18n/                   # PT/EN dictionaries + LanguageProvider
 │   ├── pt.ts | en.ts       #   pt.ts is the source of truth; en.ts must match its shape
 │   ├── dictionary.ts       #   `Content` interface + `dictionaries` map
 │   ├── language-context.tsx#   LanguageProvider + useLanguage()
 │   └── types.ts            #   Locale, cookie name
-├── lib/                    # utils.ts (cn), icons.tsx, achievements.ts, site.ts (SITE_URL)
-└── types/                  # Shared TS types
+└── lib/                    # utils.ts (cn), site.ts (SITE_URL), analytics.ts (Clarity events after consent), towers.ts (footer pixel towers)
 ```
 
-Note: certifications render inside About; there is no standalone Certifications/Experience section (the timeline IS the experience list). Projects is a real section plus the only nested route in the repo, `/projects/[slug]`.
+Layout notes: desktop ≥ `lg` (1024), tablet `md`–`lg` (hamburger menu), mobile < `md` behaves like an app: compact top bar, bottom tab bar (`MobileTabBar`) with anchor links that highlight the section in view. Where mobile and desktop differ in structure (career carousel vs accordion, horizontal vs vertical experience timeline, tool tiles vs app icons, contact list), both variants render and the other is hidden with `md:hidden` / `hidden md:*`. The visual source is the Design canvas "Portfólio Moisés Neto: redesign".
 
 ## Conventions
 
@@ -92,14 +78,13 @@ Use `@/` alias (configured in `tsconfig.json`) → maps to `src/`.
 
 ### Data & i18n
 
-- **Structural** data (ids, dates, tech arrays, urls, skill keys, certifications, `coreStack`) lives in `src/data/*.ts`.
-- **Translatable** copy (all user-facing text: hero, summary, experience role/description, skill descriptions, section labels, achievements, consent) lives in the i18n dictionary. Edit `src/i18n/pt.ts` (source of truth) and keep `src/i18n/en.ts` in the same shape. `dictionary.ts` (`Content`) is enforced by TypeScript.
+- **Structural** data (ids, colors, icon names, tag/tool arrays, urls) lives in `src/data/portfolio-data.ts`.
+- **Translatable** copy (all user-facing text: hero, career cards, experience stages, stack labels, tool descriptions, contact, footer, consent) lives in the i18n dictionary. Edit `src/i18n/pt.ts` (source of truth) and keep `src/i18n/en.ts` in the same shape. `dictionary.ts` (`Content`) is enforced by TypeScript.
 - Components read copy via `useLanguage().t`, never hardcode PT/EN strings in JSX.
 
 ### SEO/Metadata
 
-- Centralized in `src/app/layout.tsx` (locale `pt_BR`, canonical). JSON-LD (`Person`) injected there. `SITE_URL` and `absoluteUrl()` come from `src/lib/site.ts` — do not hardcode the origin again.
-- `/projects/[slug]` builds its own metadata from `dictionaries.pt` (locale is a client cookie, so route metadata stays PT) and ships a per-project OG card.
+- Centralized in `src/app/layout.tsx` (locale `pt_BR`, canonical), copy from `dictionaries.pt.meta`. JSON-LD (`Person`) injected there. `SITE_URL` and `absoluteUrl()` come from `src/lib/site.ts` — do not hardcode the origin again.
 - `app/robots.ts`, `app/sitemap.ts`, and `app/opengraph-image.tsx` (generated OG image) use the App Router file conventions — do not add a manual `/og-image.png`.
 - Security headers (CSP, X-Frame-Options, etc.) are set in `next.config.ts` (`headers()`); CSP must keep allowing `*.clarity.ms` if analytics stays.
 
@@ -107,7 +92,7 @@ Use `@/` alias (configured in `tsconfig.json`) → maps to `src/`.
 
 Full conventions (naming, LGPD-safe fixtures, mocking boundaries, e2e setup) live in the `testing` skill. Summary:
 
-- **E2E (Playwright): implemented.** Specs in `e2e/tests/*.e2e.ts` run against a production server on `:3000` by default. The port is env-driven (`E2E_PORT` / `E2E_BASE_URL` in `playwright.config.ts`) because `reuseExistingServer` will silently run the whole suite against whatever else is already on that port — use `E2E_PORT=3100 npx playwright test` when 3000 is taken. One spec per section/aspect (hero, about, skills, timeline, contact, navigation, seo, achievements). No auth, no API mocks — the site is static. Import `test`/`expect` straight from `@playwright/test`.
+- **E2E (Playwright): implemented.** Specs in `e2e/tests/*.e2e.ts` run against a production server on `:3000` by default. The port is env-driven (`E2E_PORT` / `E2E_BASE_URL` in `playwright.config.ts`) because `reuseExistingServer` will silently run the whole suite against whatever else is already on that port — use `E2E_PORT=3100 npx playwright test` when 3000 is taken. One spec per section/aspect (hero, career, experience, stack, contact, navigation, seo). Desktop-only specs call `test.skip(isMobile, ...)`; the `mobile` project runs the rest at iPhone size. No auth, no API mocks — the site is static. Import `test`/`expect` straight from `@playwright/test`.
 - **Unit (Vitest + Testing Library): recommended, not yet wired.** No `vitest.config`/`__tests__` today; the `unit-*` rules document the convention for when it's added.
 - Descriptions verb-first, no `should` (EN for unit, pt-BR for e2e). Never `waitForTimeout`. Never real personal names in fixtures (LGPD, Lei 13.709/2018).
 
@@ -131,7 +116,7 @@ Full conventions (naming, LGPD-safe fixtures, mocking boundaries, e2e setup) liv
 
 - No backend/API routes currently.
 - No DB / auth.
-- i18n is PT/EN via a client toggle only — no per-locale routes (`/en`), so the EN variant isn't separately indexable (conscious tradeoff). The same applies to `/projects/[slug]` metadata, which is always PT.
+- i18n is PT/EN via a client toggle only — no per-locale routes (`/en`), so the EN variant isn't separately indexable (conscious tradeoff).
 
 ## Git Flow
 
@@ -145,3 +130,4 @@ Full conventions (naming, LGPD-safe fixtures, mocking boundaries, e2e setup) liv
 - Keep bundle lean — this is a static-leaning portfolio. Avoid heavy libs.
 - Preserve accessibility on UI primitives (Base UI handles a11y; don't bypass).
 - Images via `next/image` always, with `position: relative` wrapper when using `fill`.
+- Copy: no em-dash, no arrows, no invented numbers; company name only in the experience entry; no internal system names.

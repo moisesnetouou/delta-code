@@ -9,7 +9,7 @@ test.describe("SEO — metadata e tags sociais", () => {
     const description = page.locator('meta[name="description"]');
     await expect(description).toHaveAttribute(
       "content",
-      /Engenheiro de Software com \+5 anos/,
+      /Engenheiro de Software em Manaus/,
     );
   });
 

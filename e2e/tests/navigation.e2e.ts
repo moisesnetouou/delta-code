@@ -1,77 +1,58 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const SECTION_LABELS = ["Sobre", "Jornada", "Habilidades", "Contato"];
-
-async function openMobileMenuIfPresent(page: Page) {
-  const openMenu = page.getByRole("button", { name: "Abrir menu" });
-  if (await openMenu.isVisible().catch(() => false)) {
-    await openMenu.click();
-  }
-}
-
-test.describe("Navegação — navbar e âncoras", () => {
-  test("navbar contém links para todas as seções", async ({ page }) => {
+test.describe("Navegação", () => {
+  test("links do menu apontam para as seções", async ({ page, isMobile }) => {
+    test.skip(isMobile, "layout de desktop");
     await page.goto("/");
-    await openMobileMenuIfPresent(page);
+    const nav = page.getByRole("navigation", { name: "Principal" });
 
-    for (const label of SECTION_LABELS) {
-      await expect(
-        page
-          .getByRole("button", { name: label, exact: true })
-          .filter({ visible: true }),
-      ).toBeVisible();
+    for (const [name, href] of [
+      ["Carreira", "#carreira"],
+      ["Experiência", "#experiencia"],
+      ["Projeto pessoal", "#projetos"],
+      ["Stack", "#stack"],
+      ["Contato", "#contato"],
+    ]) {
+      await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute(
+        "href",
+        href,
+      );
     }
   });
 
-  test("clicar em link da navbar rola até a seção alvo", async ({ page }) => {
+  test("troca o idioma para inglês", async ({ page }) => {
     await page.goto("/");
 
-    await openMobileMenuIfPresent(page);
-    await page
-      .getByRole("button", { name: "Habilidades", exact: true })
-      .filter({ visible: true })
-      .click();
-    await page.waitForFunction(
-      () => {
-        const el = document.getElementById("skills");
-        if (!el) return false;
-        const rect = el.getBoundingClientRect();
-        return rect.top < window.innerHeight && rect.bottom > 0;
-      },
-      { timeout: 8000 },
-    );
+    await page.getByRole("button", { name: "EN", exact: true }).click();
 
-    await openMobileMenuIfPresent(page);
-    await page
-      .getByRole("button", { name: "Contato", exact: true })
-      .filter({ visible: true })
-      .click();
-    await page.waitForFunction(
-      () => {
-        const el = document.getElementById("contact");
-        if (!el) return false;
-        const rect = el.getBoundingClientRect();
-        return rect.top < window.innerHeight && rect.bottom > 0;
-      },
-      { timeout: 8000 },
-    );
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Projects across my career" }),
+    ).toBeVisible();
   });
 
-  test("botão back-to-top aparece após scroll e leva ao topo", async ({
-    page,
-  }) => {
+  test("abre o menu sanduíche no tablet", async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1100 });
     await page.goto("/");
-    await page.locator("#contact").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(500);
 
-    await page.addStyleTag({
-      content: "nextjs-portal{display:none!important}",
-    });
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+    const menu = page.getByRole("list", { name: "Seções" });
+    await expect(menu.getByRole("link", { name: "Stack" })).toBeVisible();
 
-    const backBtn = page.locator('button[aria-label="Voltar ao topo"]');
-    await expect(backBtn).toBeVisible();
-    await backBtn.click();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+  });
 
-    await page.waitForFunction(() => window.scrollY < 200, { timeout: 8000 });
+  test("mostra a barra de abas no celular", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    const tabs = page.getByRole("navigation", { name: "Seções" });
+    await expect(tabs.getByRole("link", { name: "Início" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    await tabs.getByRole("link", { name: "Stack" }).click();
+    await expect(page.locator("#stack")).toBeInViewport();
   });
 });

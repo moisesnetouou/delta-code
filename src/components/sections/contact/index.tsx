@@ -1,88 +1,137 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Download, Mail, Send } from "lucide-react";
-import { GithubIcon, LinkedinIcon } from "@/components/ui/social-icons";
+import { CvLink } from "@/components/ui/cv-link";
+import { Icon } from "@/components/ui/icons";
 import { personalInfo } from "@/data/portfolio-data";
-import { usePortfolioActions } from "@/hooks/use-portfolio-actions";
-import { useScrollAchievement } from "@/hooks/use-scroll-achievement";
 import { useLanguage } from "@/i18n/language-context";
-import { contactStyles } from "./styles";
-
-const styles = contactStyles();
+import { cn } from "@/lib/utils";
+import {
+  buttonOutline,
+  buttonPrimary,
+  container,
+  groupedList,
+  iconTile,
+  rowLink,
+} from "../shared-styles";
+import { styles } from "./styles";
+import type { ContactRow } from "./types";
 
 export default function Contact() {
   const { t } = useLanguage();
-  const { email } = personalInfo;
-  const { downloadCV, openLinkedin, openGithub } = usePortfolioActions();
+  const email = `mailto:${personalInfo.email}`;
 
-  useScrollAchievement("contact", "view_contact");
+  const rows: ContactRow[] = [
+    {
+      href: personalInfo.linkedin,
+      icon: "linkedin",
+      color: "#7FB0FF",
+      ...t.contact.rows.linkedin,
+    },
+    {
+      href: personalInfo.github,
+      icon: "github",
+      color: "#E6E6E6",
+      ...t.contact.rows.github,
+    },
+    {
+      href: personalInfo.blog,
+      icon: "book",
+      color: "#7DD3C0",
+      ...t.contact.rows.blog,
+    },
+  ];
 
   return (
-    <section id="contact" className={styles.section()}>
-      <div className={styles.container()}>
-        <motion.div
-          className={styles.header()}
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          <div className={styles.icon()}>
-            <Mail className="w-5 h-5" />
-          </div>
-          <h2 className={styles.title()}>{t.contact.heading}</h2>
-        </motion.div>
+    <section
+      id="contato"
+      aria-labelledby="contato-t"
+      className={styles.section}
+    >
+      <div aria-hidden="true" className={styles.glow} />
+      <div className={cn(container, styles.inner)}>
+        <h2 id="contato-t" className={styles.title}>
+          {t.contact.heading}
+        </h2>
 
-        <motion.div
-          className={styles.content()}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <motion.a
-            href={`mailto:${email}`}
-            className={styles.primaryButton()}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+        <div className={styles.actions}>
+          <a href={email} className={cn(buttonPrimary, styles.action)}>
+            <Icon name="mail" size={17} />
+            {t.contact.email}
+          </a>
+          <a
+            href={personalInfo.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonOutline, styles.action)}
           >
-            <Send className="w-5 h-5" />
-            {t.contact.sendMessage}
-          </motion.a>
+            {t.contact.linkedin}
+          </a>
+          <CvLink className={cn(buttonOutline, styles.action)}>
+            <Icon name="download" size={16} />
+            {t.contact.downloadCv}
+          </CvLink>
+        </div>
 
-          <div className={styles.links()}>
-            <motion.button
-              onClick={downloadCV}
-              className={styles.linkItem()}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <Download className={styles.linkIcon()} />
-              <span className={styles.linkText()}>{t.contact.downloadCv}</span>
-            </motion.button>
-
-            <motion.button
-              onClick={openLinkedin}
-              className={styles.linkItem()}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <LinkedinIcon className={styles.linkIcon()} />
-              <span className={styles.linkText()}>{t.contact.linkedin}</span>
-            </motion.button>
-
-            <motion.button
-              onClick={openGithub}
-              className={styles.linkItem()}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              <GithubIcon className={styles.linkIcon()} />
-              <span className={styles.linkText()}>{t.contact.github}</span>
-            </motion.button>
-          </div>
-        </motion.div>
+        <div className="flex flex-col gap-6 md:hidden">
+          <a
+            href={email}
+            className={cn(buttonPrimary, "h-[52px] px-6 text-[15px]")}
+          >
+            <Icon name="mail" size={18} />
+            {t.contact.email}
+          </a>
+          <ul className={groupedList}>
+            {rows.map((row, index) => (
+              <li
+                key={row.href}
+                className={cn(index > 0 && "border-t border-line")}
+              >
+                <a
+                  href={row.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={rowLink}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={iconTile}
+                    style={{ color: row.color }}
+                  >
+                    <Icon name={row.icon} size={19} />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="text-base leading-[1.3] font-semibold">
+                      {row.title}
+                    </span>
+                    <span className="text-sm leading-[1.4] text-muted">
+                      {row.description}
+                    </span>
+                  </span>
+                  <Icon
+                    name="arrowUpRight"
+                    size={18}
+                    className="flex-none text-muted"
+                  />
+                </a>
+              </li>
+            ))}
+            <li className="border-t border-line">
+              <CvLink className={rowLink}>
+                <span aria-hidden="true" className={cn(iconTile, "text-fg")}>
+                  <Icon name="download" size={20} />
+                </span>
+                <span className="flex-1 text-base leading-[1.3] font-semibold">
+                  {t.contact.rows.cv}
+                </span>
+                <Icon
+                  name="download"
+                  size={18}
+                  className="flex-none text-muted"
+                />
+              </CvLink>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
   );

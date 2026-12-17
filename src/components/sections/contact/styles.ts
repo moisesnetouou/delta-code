@@ -1,21 +1,10 @@
-import { tv } from "tailwind-variants";
-
-export const contactStyles = tv({
-  slots: {
-    section: "py-12 md:py-16 px-5 md:px-8 lg:px-16",
-    container: "max-w-4xl mx-auto",
-    header: "flex items-center justify-center gap-3 mb-8 md:mb-10",
-    icon: "w-8 h-8 md:w-10 md:h-10 p-1.5 md:p-2 rounded-lg bg-accent-primary/10 text-accent-primary flex items-center justify-center",
-    title: "text-2xl md:text-3xl font-bold text-foreground",
-    content: "text-center space-y-6 md:space-y-8",
-    links: "flex flex-wrap justify-center gap-3 md:gap-4",
-    linkItem:
-      "flex items-center gap-2 md:gap-3 px-4 md:px-5 py-2.5 md:py-3 rounded-xl bg-surface/50 border border-foreground-muted/10 hover:border-accent-primary/40 hover:bg-surface transition-all duration-300 group",
-    linkIcon:
-      "w-4 h-4 md:w-5 md:h-5 text-foreground-muted group-hover:text-accent-primary transition-colors",
-    linkText:
-      "text-xs md:text-sm text-foreground-muted group-hover:text-white transition-colors",
-    primaryButton:
-      "inline-flex items-center gap-2 px-6 md:px-8 py-3 md:py-4 rounded-full bg-accent-primary text-background font-semibold hover:bg-accent-primary/90 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-accent-primary/25",
-  },
-});
+export const styles = {
+  section: "relative overflow-hidden border-t border-line",
+  glow: "pointer-events-none absolute top-[60%] left-1/2 hidden h-[420px] w-[900px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(0,217,255,0.08),transparent_75%)] md:block",
+  inner:
+    "relative flex flex-col gap-6 pt-9 pb-14 md:items-center md:gap-[22px] md:py-28 md:text-center lg:py-36",
+  title:
+    "m-0 text-balance text-[36px] leading-[1.06] font-semibold tracking-[-0.045em] md:text-[48px] md:leading-[1.04] lg:text-[64px] lg:leading-[1.02]",
+  actions: "hidden flex-wrap justify-center gap-3 pt-3.5 md:flex",
+  action: "h-[54px] px-[26px] text-base",
+};

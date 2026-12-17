@@ -1,43 +1,37 @@
 "use client";
 
 import { useLanguage } from "@/i18n/language-context";
-import type { Locale } from "@/i18n/types";
+import { LOCALES } from "@/i18n/types";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: { value: Locale; label: string }[] = [
-  { value: "pt", label: "PT" },
-  { value: "en", label: "EN" },
-];
-
 export function LanguageToggle({ className }: { className?: string }) {
-  const { locale, setLocale } = useLanguage();
+  const { locale, setLocale, t } = useLanguage();
 
   return (
-    <div
-      className={cn(
-        "inline-flex items-center rounded-full border border-white/10 bg-white/5 p-0.5 text-xs font-medium",
-        className,
-      )}
+    <fieldset
+      className={cn("flex items-center text-[13px] font-medium", className)}
     >
-      {OPTIONS.map((option) => {
-        const active = locale === option.value;
-        return (
+      <legend className="sr-only">{t.nav.language}</legend>
+      {LOCALES.map((option, index) => (
+        <span key={option} className="flex items-center">
+          {index > 0 && (
+            <span aria-hidden="true" className="text-line-strong">
+              /
+            </span>
+          )}
           <button
-            key={option.value}
             type="button"
-            onClick={() => setLocale(option.value)}
-            aria-pressed={active}
+            onClick={() => setLocale(option)}
+            aria-pressed={locale === option}
             className={cn(
-              "rounded-full px-2.5 py-1 transition-colors",
-              active
-                ? "bg-cyan-500/20 text-cyan-300"
-                : "text-muted-foreground hover:text-foreground",
+              "h-11 min-w-8 transition-colors md:min-w-9",
+              locale === option ? "text-fg" : "text-muted hover:text-fg",
             )}
           >
-            {option.label}
+            {option.toUpperCase()}
           </button>
-        );
-      })}
-    </div>
+        </span>
+      ))}
+    </fieldset>
   );
 }
