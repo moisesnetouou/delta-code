@@ -203,7 +203,7 @@ export const en: Content = {
     tools: "Tools",
     stages: {
       junior: {
-        period: "2021",
+        period: "Jul 2021 to Sep 2022",
         title: "Junior Front-end Developer",
         lead: "I joined the team to build the interfaces of the internal systems.",
         bullets: [
@@ -212,7 +212,7 @@ export const en: Content = {
         ],
       },
       mid: {
-        period: "2022 to 2025",
+        period: "Oct 2022 to Sep 2025",
         title: "Mid-level Front-end Developer",
         lead: "I chose stack and architecture and owned whole systems on the front end.",
         bullets: [
@@ -225,7 +225,7 @@ export const en: Content = {
       },
       lead: {
         period: "Jan to Apr 2026",
-        title: "Interim Tech Lead",
+        title: "Tech Lead (temporary)",
         lead: "Technical leadership of a cross-functional team for four months.",
         bullets: [
           "Set the stack, architecture patterns and quality criteria for the projects",
@@ -234,7 +234,7 @@ export const en: Content = {
         ],
       },
       engineer: {
-        period: "today",
+        period: "Sep 2025 to present",
         title: "Software Engineer",
         lead: "I work across web, mobile, APIs, data and infrastructure, and decide the stack and patterns of the projects.",
         bullets: [
