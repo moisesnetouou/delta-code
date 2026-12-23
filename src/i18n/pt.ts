@@ -200,12 +200,12 @@ export const pt: Content = {
     role: "Engenheiro de Software",
     company: "Grupo Click IP",
     location: "Manaus e remoto",
-    period: "jul 2021 até hoje",
+    period: "Jul 2021 até hoje",
     stagesLabel: "Etapas no cargo",
     tools: "Ferramentas",
     stages: {
       junior: {
-        period: "2021",
+        period: "Jul 2021 a Set 2022",
         title: "Desenvolvedor Front-end Júnior",
         lead: "Entrei no time para construir as interfaces dos sistemas internos.",
         bullets: [
@@ -214,7 +214,7 @@ export const pt: Content = {
         ],
       },
       mid: {
-        period: "2022 a 2025",
+        period: "Out 2022 a Set 2025",
         title: "Desenvolvedor Front-end Pleno",
         lead: "Escolhia stack e arquitetura e respondia por sistemas inteiros no front-end.",
         bullets: [
@@ -226,8 +226,8 @@ export const pt: Content = {
         ],
       },
       lead: {
-        period: "jan a abr 2026",
-        title: "Tech Lead interino",
+        period: "Jan a Abr 2026",
+        title: "Tech Lead (temporário)",
         lead: "Liderança técnica de um time multidisciplinar por quatro meses.",
         bullets: [
           "Defini stack, padrões de arquitetura e critérios de qualidade dos projetos",
@@ -236,7 +236,7 @@ export const pt: Content = {
         ],
       },
       engineer: {
-        period: "hoje",
+        period: "Set 2025 até hoje",
         title: "Engenheiro de Software",
         lead: "Trabalho com web, mobile, APIs, dados e infraestrutura, e decido a stack e os padrões dos projetos.",
         bullets: [
@@ -251,7 +251,7 @@ export const pt: Content = {
   personal: {
     heading: "Projetos pessoais",
     subtitle: "Feito e mantido fora do trabalho.",
-    status: "No ar desde ago/2026",
+    status: "No ar desde Ago/2026",
     description:
       "Blog técnico em que cada post é um arquivo no Git. A interface de edição abre o pull request, então não há banco de dados nem CMS pago.",
     bullets: [

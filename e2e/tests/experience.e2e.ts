@@ -11,7 +11,7 @@ test.describe("Experiência — etapas no cargo", () => {
       section.getByRole("tab", { name: /Engenheiro de Software/ }),
     ).toHaveAttribute("aria-selected", "true");
 
-    await section.getByRole("tab", { name: /Tech Lead interino/ }).click();
+    await section.getByRole("tab", { name: /Tech Lead \(temporário\)/ }).click();
 
     await expect(
       section.getByRole("tabpanel").getByText(/Liderança técnica/),
